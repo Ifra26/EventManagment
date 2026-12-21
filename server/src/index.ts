@@ -15,6 +15,7 @@ import attendanceRoutes from './routes/attendance.js';
 import announcementRoutes from './routes/announcements.js';
 import teamRoutes from './routes/team.js';
 import dashboardRoutes from './routes/dashboard.js';
+import designRoutes from './routes/designs.js';
 
 initDatabase();
 
@@ -44,6 +45,7 @@ app.use('/api/events/:eventId/team', teamRoutes);
 app.use('/api', publicCredentialRouter);
 app.use('/api', emailRoutes);
 app.use('/api', credentialRoutes);
+app.use('/api', designRoutes);
 app.use('/api', dashboardRoutes);
 
 // Serve built frontend in production if present

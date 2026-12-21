@@ -8,7 +8,7 @@ import {
   Tags,
   Mail,
   CreditCard,
-  Award,
+  Palette,
   CheckSquare,
   Megaphone,
   UserCog,
@@ -104,7 +104,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       heading: 'Credentials & Check-In',
       items: [
         { label: 'ID Cards', to: eid ? `/events/${eid}/id-cards` : '/events', icon: CreditCard, needsEvent: true },
-        { label: 'Certificates', to: eid ? `/events/${eid}/certificates` : '/events', icon: Award, needsEvent: true },
+        { label: 'Design Studio', to: eid ? `/events/${eid}/design-studio` : '/events', icon: Palette, needsEvent: true },
         { label: 'Attendance', to: eid ? `/events/${eid}/attendance` : '/events', icon: CheckSquare, needsEvent: true },
       ],
     },
