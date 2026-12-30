@@ -15,6 +15,7 @@ import { ParticipantsPage } from './pages/ParticipantsPage';
 import { EmailCenterPage } from './pages/EmailCenterPage';
 import { IdCardsPage } from './pages/IdCardsPage';
 import { CertificatesPage } from './pages/CertificatesPage';
+import { DesignStudioPage } from './pages/DesignStudioPage';
 import { VerifyCertificatePage } from './pages/VerifyCertificatePage';
 import { AttendancePage } from './pages/AttendancePage';
 import { AnnouncementsPage } from './pages/AnnouncementsPage';
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="/events/:eventId/emails" element={<ProtectedRoute><EmailCenterPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/id-cards" element={<ProtectedRoute><IdCardsPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/certificates" element={<ProtectedRoute><CertificatesPage /></ProtectedRoute>} />
+          <Route path="/events/:eventId/design-studio" element={<ProtectedRoute><DesignStudioPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/attendance" element={<ProtectedRoute><AttendancePage /></ProtectedRoute>} />
           <Route path="/events/:eventId/announcements" element={<ProtectedRoute><AnnouncementsPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/team" element={<ProtectedRoute><TeamPage /></ProtectedRoute>} />

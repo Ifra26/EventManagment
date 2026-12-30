@@ -317,6 +317,42 @@ export function initDatabase() {
       FOREIGN KEY (template_id) REFERENCES certificate_templates(id) ON DELETE SET NULL
     );
 
+    -- The project JSON is intentionally kept with the design: it is the editable source,
+    -- rather than a flattened preview image.  Assets live in the existing uploads store.
+    CREATE TABLE IF NOT EXISTS designs (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL,
+      owner_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'Custom Design',
+      status TEXT NOT NULL DEFAULT 'Draft',
+      width REAL NOT NULL DEFAULT 1080,
+      height REAL NOT NULL DEFAULT 1080,
+      unit TEXT NOT NULL DEFAULT 'px',
+      project_json TEXT NOT NULL DEFAULT '{}',
+      preview_url TEXT DEFAULT '',
+      ai_prompt TEXT DEFAULT '',
+      is_ai_generated INTEGER NOT NULL DEFAULT 0,
+      is_favorite INTEGER NOT NULL DEFAULT 0,
+      is_archived INTEGER NOT NULL DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS design_versions (
+      id TEXT PRIMARY KEY,
+      design_id TEXT NOT NULL,
+      version_number INTEGER NOT NULL,
+      project_json TEXT NOT NULL,
+      created_by TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE,
+      FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE CASCADE,
+      UNIQUE(design_id, version_number)
+    );
+
     CREATE TABLE IF NOT EXISTS attendance_logs (
       id TEXT PRIMARY KEY,
       event_id TEXT NOT NULL,
@@ -411,6 +447,8 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_participants_cat ON participants(category_id);
     CREATE INDEX IF NOT EXISTS idx_email_logs_event ON email_logs(event_id);
     CREATE INDEX IF NOT EXISTS idx_certificates_code ON certificates(certificate_code);
+    CREATE INDEX IF NOT EXISTS idx_designs_event ON designs(event_id, updated_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_design_versions_design ON design_versions(design_id, version_number DESC);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
     CREATE INDEX IF NOT EXISTS idx_designs_event ON designs(event_id);
     CREATE INDEX IF NOT EXISTS idx_designs_owner ON designs(owner_id);

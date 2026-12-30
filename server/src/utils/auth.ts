@@ -33,7 +33,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
   'Main Organizer': ['*'],
   'Event Manager': [
     'events.view', 'events.edit', 'participants.view', 'participants.manage',
-    'categories.manage', 'emails.manage', 'id_cards.manage', 'certificates.manage',
+    'categories.manage', 'emails.manage', 'id_cards.manage', 'certificates.manage', 'designs.manage',
     'attendance.manage', 'announcements.manage', 'team.manage', 'analytics.view',
   ],
   'Registration Manager': [
