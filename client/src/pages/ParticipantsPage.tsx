@@ -718,7 +718,7 @@ export function ParticipantsPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div>
                   <p className="text-sm font-bold text-slate-900">Step 2: Map Columns ({rawRows.length} rows detected)</p>
-                  <p className="text-xs text-slate-500">Match spreadsheet columns to Eventra fields or custom fields.</p>
+                  <p className="text-xs text-slate-500">Match spreadsheet columns to XEGVA fields or custom fields.</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="text-xs font-semibold text-slate-600">Default Category:</label>

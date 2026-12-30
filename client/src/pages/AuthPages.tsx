@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { apiFetch } from '../lib/api';
+import { XegvaLogo } from '../components/XegvaLogo';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -48,26 +49,18 @@ export function LoginPage() {
   return (
     <div className="min-h-screen flex bg-mesh-hero">
       <div className="hidden lg:flex lg:w-[54%] flex-col justify-between p-12 text-white relative overflow-hidden">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-lg shadow-indigo-500/30 ring-1 ring-white/20">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <span className="text-xl font-extrabold tracking-tight">Eventra</span>
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-indigo-300">Event Lifecycle OS</p>
-          </div>
-        </div>
+        <XegvaLogo variant="light" size="lg" showTagline />
 
         <div className="max-w-xl space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-indigo-200 backdrop-blur-md">
-            <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-            Built for Universities, Summits, Hackathons & Corporate Galas
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 text-xs font-semibold text-[#EEEAFE] backdrop-blur-md">
+            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+            Experience • Engagement • Graphics & Design • Visibility • Administration
           </span>
           <h1 className="text-4xl xl:text-5xl font-extrabold leading-[1.12] tracking-tight">
-            One workspace to run every stage of your event.
+            Every Event. One Experience.
           </h1>
           <p className="text-base text-slate-300 leading-relaxed">
-            Eliminate spreadsheet chaos. Manage dynamic participant categories, personalized bulk emails, QR ID badges, verified certificates, and live check-ins from one dashboard.
+            XEGVA is an intelligent all-in-one event management ecosystem that transforms how organizers plan, manage, design and experience events — from futuristic AI summits to luxury weddings and joyful celebrations.
           </p>
 
           <div className="grid grid-cols-2 gap-3 pt-2">
@@ -90,20 +83,17 @@ export function LoginPage() {
         </div>
 
         <div className="flex items-center justify-between text-xs text-slate-400">
-          <span>© 2026 Eventra Platform</span>
-          <Link to="/verify" className="text-indigo-300 hover:text-white font-medium underline">
+          <span>© 2026 XEGVA Platform</span>
+          <Link to="/verify" className="text-[#C4B5FD] hover:text-white font-medium underline">
             Public Certificate Verification Portal →
           </Link>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-slate-50 lg:rounded-l-[2.5rem] shadow-2xl">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 bg-[#F8F8FC] lg:rounded-l-[2.5rem] shadow-2xl">
         <div className="w-full max-w-md space-y-6">
-          <div className="lg:hidden flex items-center gap-2.5 mb-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <span className="text-xl font-extrabold text-slate-900">Eventra</span>
+          <div className="lg:hidden mb-2">
+            <XegvaLogo variant="dark" size="md" showTagline />
           </div>
 
           <div>
@@ -158,25 +148,25 @@ export function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-600/25 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50 transition"
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#6254E8] to-[#8B5CF6] py-3 text-sm font-bold text-white shadow-lg shadow-[#6254E8]/25 hover:opacity-95 disabled:opacity-50 transition"
             >
-              {loading ? 'Signing in...' : 'Sign In to Dashboard'}
+              {loading ? 'Signing in...' : 'Sign In to XEGVA'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <div className="rounded-2xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50 to-sky-50 p-4">
+          <div className="rounded-2xl border border-[#DCD6FE] bg-[#EEEAFE]/70 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-indigo-600" /> Instant Demo Access
+                <p className="text-xs font-bold text-[#17172B] flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#6254E8]" /> Instant Demo Access
                 </p>
-                <p className="text-[11px] text-indigo-700 mt-0.5">organizer@eventra.demo • 2 preloaded events</p>
+                <p className="text-[11px] text-[#5B597A] mt-0.5">Demo account • preloaded events & records</p>
               </div>
               <button
                 type="button"
                 onClick={fillDemo}
-                className="shrink-0 rounded-xl bg-white border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 shadow-2xs hover:bg-indigo-600 hover:text-white transition"
+                className="shrink-0 rounded-xl bg-white border border-[#DCD6FE] px-3 py-1.5 text-xs font-bold text-[#6254E8] shadow-2xs hover:bg-[#6254E8] hover:text-white transition"
               >
                 Fill Demo
               </button>
@@ -226,14 +216,10 @@ export function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-mesh-hero p-6">
       <div className="w-full max-w-lg rounded-3xl bg-white p-8 shadow-2xl border border-white/20">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow">
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">Create Organizer Account</h2>
-            <p className="text-xs text-slate-500">Launch your centralized event management workspace</p>
-          </div>
+        <div className="mb-6">
+          <XegvaLogo variant="dark" size="md" showTagline />
+          <h2 className="text-xl font-extrabold text-[#17172B] mt-4">Create Organizer Account</h2>
+          <p className="text-xs text-slate-500">Launch your intelligent XEGVA event management ecosystem</p>
         </div>
 
         {error && (
@@ -421,7 +407,7 @@ export function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
-                placeholder="organizer@eventra.demo"
+                placeholder="you@organization.com"
               />
             </div>
             <button

@@ -186,7 +186,7 @@ async function drawIdCardOnDoc(
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6);
-  doc.text((template.custom_footer || '').slice(0, 56), W / 2, H - 3, { align: 'center' });
+  doc.text((template.custom_footer || 'Verified by XEGVA — Every Event. One Experience.').slice(0, 56), W / 2, H - 3, { align: 'center' });
 }
 
 export async function downloadIdCardsPdf(
@@ -358,6 +358,10 @@ async function drawCertificateOnDoc(
   doc.setFontSize(8);
   doc.setTextColor(isDark ? 203 : 71, isDark ? 213 : 85, isDark ? 225 : 105);
   doc.text(`ID: ${cert.certificate_code}`, W / 2, footerY + 8, { align: 'center' });
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(148, 163, 184);
+  doc.text('Issued & Verified via XEGVA Platform', W / 2, H - 17, { align: 'center' });
 
   // Signatory
   if (signatureData) {

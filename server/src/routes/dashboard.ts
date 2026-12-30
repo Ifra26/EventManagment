@@ -11,7 +11,7 @@ router.get('/dashboard/overview', (req: AuthedRequest, res) => {
   const userEmail = req.user!.email;
 
   const events = db.prepare(`
-    SELECT DISTINCT e.id, e.name, e.status, e.start_date, e.category, e.venue, e.theme_color
+    SELECT DISTINCT e.id, e.name, e.status, e.start_date, e.category, e.event_type, e.theme_preset, e.venue, e.theme_color, e.accent_color, e.secondary_color, e.branding_json
     FROM events e
     LEFT JOIN event_team_members etm ON etm.event_id = e.id AND (etm.user_id = ? OR LOWER(etm.email) = LOWER(?)) AND etm.status = 'Active'
     WHERE e.owner_id = ? OR etm.id IS NOT NULL
@@ -48,8 +48,9 @@ router.get('/dashboard/overview', (req: AuthedRequest, res) => {
       (SELECT COUNT(*) FROM email_logs WHERE event_id IN (${ph}) AND status = 'Sent') as totalEmailsSent,
       (SELECT COUNT(*) FROM email_logs WHERE event_id IN (${ph}) AND status = 'Draft') as pendingEmailDrafts,
       (SELECT COUNT(*) FROM id_cards WHERE event_id IN (${ph})) as idCardsGenerated,
-      (SELECT COUNT(*) FROM certificates WHERE event_id IN (${ph})) as certificatesGenerated
-  `).get(...eventIds, ...eventIds, ...eventIds, ...eventIds, ...eventIds, ...eventIds) as any;
+      (SELECT COUNT(*) FROM certificates WHERE event_id IN (${ph})) as certificatesGenerated,
+      (SELECT COUNT(*) FROM designs WHERE event_id IN (${ph})) as designsCreated
+  `).get(...eventIds, ...eventIds, ...eventIds, ...eventIds, ...eventIds, ...eventIds, ...eventIds) as any;
 
   const categoryStats = db.prepare(`
     SELECT COALESCE(pc.name, 'Uncategorized') as name,
@@ -95,6 +96,7 @@ router.get('/dashboard/overview', (req: AuthedRequest, res) => {
       pendingEmailDrafts: counts.pendingEmailDrafts || 0,
       idCardsGenerated: counts.idCardsGenerated || 0,
       certificatesGenerated: counts.certificatesGenerated || 0,
+      designsCreated: counts.designsCreated || 0,
     },
     events,
     categoryStats,
@@ -185,8 +187,8 @@ router.post('/settings/email/test', async (req: AuthedRequest, res) => {
   const result = await sendEmailViaProvider({
     userId: req.user!.id,
     to,
-    subject: 'Eventra Email Provider Test',
-    bodyHtml: `<p>Hello <strong>${req.user!.full_name}</strong>,</p><p>Your Eventra SMTP email configuration is working properly!</p>`,
+    subject: 'XEGVA Email Provider Test',
+    bodyHtml: `<p>Hello <strong>${req.user!.full_name}</strong>,</p><p>Your XEGVA SMTP email configuration is working properly!</p>`,
   });
   if (!result.success) {
     return res.status(502).json({ error: result.error });

@@ -225,7 +225,7 @@ export function seedDemoData() {
     // Announcements
     db.prepare(`
       INSERT INTO announcements (id, event_id, title, content_html, status, published_at, created_by)
-      VALUES (?, ?, 'Keynote Schedule & Hall A Check-in Guide', '<p>Doors open at <strong>8:15 AM</strong> at Grand Convention Center, Hall A. Please have your Eventra QR badge ready for express scanning.</p>', 'Published', datetime('now'), ?)
+      VALUES (?, ?, 'Keynote Schedule & Hall A Check-in Guide', '<p>Doors open at <strong>8:15 AM</strong> at Grand Convention Center, Hall A. Please have your XEGVA QR badge ready for express scanning.</p>', 'Published', datetime('now'), ?)
     `).run(uuid(), evt1, userId);
 
     // Draft email awaiting organizer review

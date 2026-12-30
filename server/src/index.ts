@@ -14,6 +14,9 @@ import credentialRoutes, { publicCredentialRouter } from './routes/credentials.j
 import attendanceRoutes from './routes/attendance.js';
 import announcementRoutes from './routes/announcements.js';
 import teamRoutes from './routes/team.js';
+import brandKitRoutes from './routes/brandKit.js';
+import designRoutes from './routes/designs.js';
+import aiRoutes from './routes/ai.js';
 import dashboardRoutes from './routes/dashboard.js';
 
 initDatabase();
@@ -30,7 +33,7 @@ fs.mkdirSync(uploadDir, { recursive: true });
 app.use('/uploads', express.static(uploadDir));
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'Eventra API', timestamp: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'XEGVA API', timestamp: new Date().toISOString() });
 });
 
 app.use('/api/auth', authRoutes);
@@ -41,9 +44,12 @@ app.use('/api/events/:eventId/participants', participantRoutes);
 app.use('/api/events/:eventId/attendance', attendanceRoutes);
 app.use('/api/events/:eventId/announcements', announcementRoutes);
 app.use('/api/events/:eventId/team', teamRoutes);
+app.use('/api/events/:eventId/brand-kit', brandKitRoutes);
+app.use('/api/ai', aiRoutes);
 app.use('/api', publicCredentialRouter);
 app.use('/api', emailRoutes);
 app.use('/api', credentialRoutes);
+app.use('/api', designRoutes);
 app.use('/api', dashboardRoutes);
 
 // Serve built frontend in production if present
@@ -62,5 +68,5 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 });
 
 app.listen(PORT, () => {
-  console.log(`Eventra API running at http://localhost:${PORT}`);
+  console.log(`XEGVA API running at http://localhost:${PORT}`);
 });

@@ -37,9 +37,9 @@ export async function createOrGetUserEmailSettings(userId: string) {
       process.env.SMTP_SECURE === 'true' ? 1 : 0,
       process.env.SMTP_USER || '',
       process.env.SMTP_PASS || '',
-      process.env.SMTP_FROM_NAME || user?.full_name || 'Eventra Organizer',
-      process.env.SMTP_FROM_EMAIL || user?.email || 'noreply@eventra.local',
-      `<p style="color:#64748b;font-size:13px;margin-top:16px;">Sent via Eventra Event Management Platform</p>`
+      process.env.SMTP_FROM_NAME || user?.full_name || 'XEGVA Organizer',
+      process.env.SMTP_FROM_EMAIL || user?.email || 'noreply@xegva.local',
+      `<p style="color:#64748b;font-size:13px;margin-top:16px;">Sent via XEGVA — Every Event. One Experience.</p>`
     );
     settings = db.prepare('SELECT * FROM email_settings WHERE user_id = ?').get(userId);
   }
@@ -117,7 +117,7 @@ export async function sendEmailViaProvider(input: EmailSendInput): Promise<Email
       </div>
     `;
 
-    const fromName = settings.from_name || 'Eventra Organizer';
+    const fromName = settings.from_name || 'XEGVA Organizer';
     const fromEmail = settings.from_email || settings.smtp_user;
 
     const info = await transporter.sendMail({

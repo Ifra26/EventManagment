@@ -1,12 +1,17 @@
-const TOKEN_KEY = 'eventra_token';
+const TOKEN_KEY = 'xegva_token';
+const LEGACY_TOKEN_KEY = 'eventra_token';
 
 export function getAuthToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return localStorage.getItem(TOKEN_KEY) || localStorage.getItem(LEGACY_TOKEN_KEY);
 }
 
 export function setAuthToken(token: string | null) {
-  if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+  }
 }
 
 export async function apiFetch<T = any>(path: string, options: RequestInit = {}): Promise<T> {
@@ -35,7 +40,10 @@ export async function apiFetch<T = any>(path: string, options: RequestInit = {})
     if (res.status === 401 && !path.includes('/auth/login')) {
       setAuthToken(null);
     }
-    throw new Error(data?.error || `Request failed (${res.status})`);
+    const err = new Error(data?.error || `Request failed (${res.status})`) as Error & { code?: string; data?: any };
+    err.code = data?.code;
+    err.data = data;
+    throw err;
   }
 
   return data as T;

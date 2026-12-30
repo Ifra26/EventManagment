@@ -17,6 +17,13 @@ export interface Event {
   banner_url: string;
   description: string;
   category: string;
+  event_type?: string;
+  theme_preset?: string;
+  visual_style?: string;
+  secondary_color?: string;
+  background_color?: string;
+  font_family?: string;
+  custom_metadata_json?: string;
   start_date: string;
   end_date: string;
   start_time: string;
@@ -41,6 +48,134 @@ export interface Event {
   emails_sent_count?: number;
   id_cards_count?: number;
   certificates_count?: number;
+  designs_count?: number;
+}
+
+export interface EventBrandKit {
+  id: string;
+  event_id: string;
+  logo_url: string;
+  organization_logo_url: string;
+  primary_color: string;
+  secondary_color: string;
+  accent_color: string;
+  background_color: string;
+  heading_font: string;
+  body_font: string;
+  background_style: string;
+  sponsor_logos_json: string;
+  guidelines: string;
+  updated_at?: string;
+}
+
+export interface DesignElement {
+  id: string;
+  type: 'text' | 'rect' | 'circle' | 'triangle' | 'star' | 'diamond' | 'line' | 'badge' | 'image' | 'svg';
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: number;
+  opacity: number;
+  locked?: boolean;
+  hidden?: boolean;
+  brandRole?: 'primary' | 'secondary' | 'accent' | 'heading' | 'body' | 'border' | 'background' | '';
+  // Shape & styling
+  fill?: string;
+  stroke?: string;
+  strokeWidth?: number;
+  borderRadius?: number;
+  shadow?: boolean;
+  // Text
+  text?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  fontWeight?: '400' | '500' | '600' | '700' | '800';
+  fontStyle?: 'normal' | 'italic';
+  textDecoration?: 'none' | 'underline';
+  textAlign?: 'left' | 'center' | 'right';
+  lineHeight?: number;
+  letterSpacing?: number;
+  // Image
+  src?: string;
+  objectFit?: 'cover' | 'contain' | 'fill';
+  // Decorative SVG key
+  svgKey?: 'circuit_corner' | 'floral_corner' | 'confetti_cluster' | 'balloon_pair' | 'laurel_crest' | 'geometric_accent' | 'ribbon_banner';
+}
+
+export interface DesignPage {
+  id: string;
+  name: string;
+  backgroundColor: string;
+  backgroundGradient?: string;
+  backgroundImage?: string;
+  backgroundOpacity?: number;
+  useBrandBackground?: boolean;
+  elements: DesignElement[];
+}
+
+export interface DesignRecord {
+  id: string;
+  event_id: string | null;
+  owner_id: string;
+  title: string;
+  category: string;
+  subcategory: string;
+  dimension_preset: string;
+  width_px: number;
+  height_px: number;
+  unit: 'px' | 'in' | 'cm' | 'mm';
+  width_value: number;
+  height_value: number;
+  dpi: number;
+  status: 'Draft' | 'Saved' | 'Archived';
+  is_favorite: number;
+  is_ai_generated: number;
+  ai_prompt: string;
+  thumbnail_data_url: string;
+  color_theme_id: string;
+  canvas_pages_json?: string;
+  tags_json: string;
+  created_at: string;
+  updated_at: string;
+  event_name?: string;
+  event_category?: string;
+  event_theme_color?: string;
+  version_count?: number;
+}
+
+export interface DesignVersion {
+  id: string;
+  design_id: string;
+  version_number: number;
+  label: string;
+  thumbnail_data_url: string;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface DesignAsset {
+  id: string;
+  event_id: string | null;
+  owner_id: string;
+  name: string;
+  url: string;
+  asset_type: 'upload' | 'ai_generated' | 'sponsor_logo' | 'reference';
+  mime_type: string;
+  size_bytes: number;
+  created_at: string;
+}
+
+export interface AIStatus {
+  configured: boolean;
+  provider: 'openai' | 'gemini' | 'stability' | 'none';
+  model: string;
+  source: 'env' | 'settings' | 'none';
+  configurationGuide?: {
+    summary: string;
+    options: string[];
+  };
 }
 
 export interface ParticipantCategory {

@@ -1,4 +1,6 @@
-# Eventra — All-in-One Event Management Platform
+# XEGVA — Every Event. One Experience.
+
+**XEGVA** (Experience • Engagement • Graphics & Design • Visibility • Administration) is an intelligent all-in-one event management ecosystem with dynamic event-themed workspaces, per-event Brand Kits, and an interactive Creative Design Studio.
 
 A full-stack, production-oriented Event Management Platform built with **React + TypeScript + Tailwind CSS + Vite** on the frontend and **Node.js + Express + SQLite (`node:sqlite`) + Nodemailer + SheetJS (`xlsx`)** on the backend.
 

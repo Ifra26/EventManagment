@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { db, withTransaction } from '../db.js';
 import { AuthedRequest, requireAuth, requireEventAccess } from '../utils/auth.js';
 import { createNotification, logActivity } from '../utils/notifications.js';
+import { getOrCreateBrandKit } from './brandKit.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -13,7 +14,14 @@ const eventSchema = z.object({
   logo_url: z.string().optional().default(''),
   banner_url: z.string().optional().default(''),
   description: z.string().optional().default(''),
-  category: z.string().optional().default('Conference'),
+  category: z.string().optional().default('Conferences & Seminars'),
+  event_type: z.string().optional().default(''),
+  theme_preset: z.string().optional().default(''),
+  visual_style: z.string().optional().default(''),
+  secondary_color: z.string().optional().default(''),
+  background_color: z.string().optional().default(''),
+  font_family: z.string().optional().default(''),
+  custom_metadata_json: z.string().optional().default('{}'),
   start_date: z.string().min(1, 'Event start date is required'),
   end_date: z.string().optional().default(''),
   start_time: z.string().optional().default('09:00'),
@@ -26,8 +34,8 @@ const eventSchema = z.object({
   contact_phone: z.string().optional().default(''),
   website_url: z.string().optional().default(''),
   social_links_json: z.string().optional().default('{}'),
-  theme_color: z.string().optional().default('#4f46e5'),
-  accent_color: z.string().optional().default('#0ea5e9'),
+  theme_color: z.string().optional().default('#6254E8'),
+  accent_color: z.string().optional().default('#8B5CF6'),
   branding_json: z.string().optional().default('{}'),
   status: z.enum(['Draft', 'Upcoming', 'Ongoing', 'Completed', 'Cancelled']).optional().default('Upcoming'),
 });
@@ -56,7 +64,8 @@ router.get('/', (req: AuthedRequest, res) => {
       (SELECT COUNT(*) FROM participant_categories pc WHERE pc.event_id = e.id) as category_count,
       (SELECT COUNT(*) FROM email_logs el WHERE el.event_id = e.id AND el.status = 'Sent') as emails_sent_count,
       (SELECT COUNT(*) FROM id_cards ic WHERE ic.event_id = e.id) as id_cards_count,
-      (SELECT COUNT(*) FROM certificates c WHERE c.event_id = e.id) as certificates_count
+      (SELECT COUNT(*) FROM certificates c WHERE c.event_id = e.id) as certificates_count,
+      (SELECT COUNT(*) FROM designs d WHERE d.event_id = e.id) as designs_count
     FROM events e
     LEFT JOIN event_team_members etm ON etm.event_id = e.id AND (etm.user_id = ? OR LOWER(etm.email) = LOWER(?)) AND etm.status = 'Active'
     WHERE e.owner_id = ? OR etm.id IS NOT NULL
@@ -80,10 +89,11 @@ router.post('/', (req: AuthedRequest, res) => {
     db.prepare(`
       INSERT INTO events (
         id, owner_id, name, logo_url, banner_url, description, category,
+        event_type, theme_preset, visual_style, secondary_color, background_color, font_family, custom_metadata_json,
         start_date, end_date, start_time, end_time, venue,
         reg_start_date, reg_end_date, organizer_name, contact_email, contact_phone,
         website_url, social_links_json, theme_color, accent_color, branding_json, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       eventId,
       req.user!.id,
@@ -92,6 +102,13 @@ router.post('/', (req: AuthedRequest, res) => {
       data.banner_url,
       data.description,
       data.category,
+      data.event_type,
+      data.theme_preset,
+      data.visual_style,
+      data.secondary_color,
+      data.background_color,
+      data.font_family,
+      data.custom_metadata_json,
       data.start_date,
       data.end_date || data.start_date,
       data.start_time,
@@ -134,7 +151,8 @@ router.post('/', (req: AuthedRequest, res) => {
     });
   });
 
-  const event = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  const event = db.prepare('SELECT * FROM events WHERE id = ?').get(eventId) as any;
+  getOrCreateBrandKit(event);
   res.status(201).json({ event });
 });
 
@@ -152,10 +170,11 @@ router.get('/:id', requireEventAccess('events.view'), (req: AuthedRequest, res) 
       (SELECT COUNT(*) FROM id_cards WHERE event_id = ?) as id_cards_generated,
       (SELECT COUNT(*) FROM certificates WHERE event_id = ?) as certificates_generated,
       (SELECT COUNT(*) FROM announcements WHERE event_id = ?) as announcements_count,
-      (SELECT COUNT(*) FROM event_team_members WHERE event_id = ?) as team_count
+      (SELECT COUNT(*) FROM event_team_members WHERE event_id = ?) as team_count,
+      (SELECT COUNT(*) FROM designs WHERE event_id = ?) as designs_count
   `).get(
     event.id, event.id, event.id, event.id, event.id,
-    event.id, event.id, event.id, event.id, event.id, event.id
+    event.id, event.id, event.id, event.id, event.id, event.id, event.id
   );
 
   res.json({
@@ -180,6 +199,7 @@ router.put('/:id', requireEventAccess('events.edit'), (req: AuthedRequest, res) 
   db.prepare(`
     UPDATE events SET
       name = ?, logo_url = ?, banner_url = ?, description = ?, category = ?,
+      event_type = ?, theme_preset = ?, visual_style = ?, secondary_color = ?, background_color = ?, font_family = ?, custom_metadata_json = ?,
       start_date = ?, end_date = ?, start_time = ?, end_time = ?, venue = ?,
       reg_start_date = ?, reg_end_date = ?, organizer_name = ?, contact_email = ?,
       contact_phone = ?, website_url = ?, social_links_json = ?, theme_color = ?,
@@ -191,6 +211,13 @@ router.put('/:id', requireEventAccess('events.edit'), (req: AuthedRequest, res) 
     d.banner_url ?? existing.banner_url,
     d.description ?? existing.description,
     d.category ?? existing.category,
+    d.event_type ?? existing.event_type ?? '',
+    d.theme_preset ?? existing.theme_preset ?? '',
+    d.visual_style ?? existing.visual_style ?? '',
+    d.secondary_color ?? existing.secondary_color ?? '',
+    d.background_color ?? existing.background_color ?? '',
+    d.font_family ?? existing.font_family ?? '',
+    d.custom_metadata_json ?? existing.custom_metadata_json ?? '{}',
     d.start_date ?? existing.start_date,
     d.end_date ?? existing.end_date,
     d.start_time ?? existing.start_time,
@@ -245,10 +272,11 @@ router.post('/:id/duplicate', requireEventAccess('events.view'), (req: AuthedReq
     db.prepare(`
       INSERT INTO events (
         id, owner_id, name, logo_url, banner_url, description, category,
+        event_type, theme_preset, visual_style, secondary_color, background_color, font_family, custom_metadata_json,
         start_date, end_date, start_time, end_time, venue,
         reg_start_date, reg_end_date, organizer_name, contact_email, contact_phone,
         website_url, social_links_json, theme_color, accent_color, branding_json, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Draft')
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Draft')
     `).run(
       newEventId,
       req.user!.id,
@@ -257,6 +285,13 @@ router.post('/:id/duplicate', requireEventAccess('events.view'), (req: AuthedReq
       src.banner_url,
       src.description,
       src.category,
+      src.event_type || '',
+      src.theme_preset || '',
+      src.visual_style || '',
+      src.secondary_color || '',
+      src.background_color || '',
+      src.font_family || '',
+      src.custom_metadata_json || '{}',
       src.start_date,
       src.end_date,
       src.start_time,

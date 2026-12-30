@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Award, CheckCircle2, Search, ShieldAlert } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { XegvaLogo } from '../components/XegvaLogo';
 
 export function VerifyCertificatePage() {
   const { code: routeCode } = useParams();
@@ -44,13 +45,16 @@ export function VerifyCertificatePage() {
   return (
     <div className="min-h-screen bg-mesh-hero flex flex-col items-center justify-center p-6">
       <div className="w-full max-w-xl rounded-3xl bg-white p-8 shadow-2xl border border-white/20 space-y-6">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 mb-3">
+        <div className="text-center space-y-3">
+          <div className="flex justify-center">
+            <XegvaLogo variant="dark" size="md" showTagline />
+          </div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEEAFE] text-[#6254E8]">
             <Award className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Certificate Verification Portal</h1>
+          <h1 className="text-2xl font-extrabold text-[#17172B]">Certificate Verification Portal</h1>
           <p className="text-sm text-slate-500 mt-1">
-            Enter a unique Certificate Verification ID or scan the certificate QR code.
+            Enter a unique XEGVA Certificate Verification ID or scan the certificate QR code.
           </p>
         </div>
 

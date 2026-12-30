@@ -22,13 +22,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState<Event[]>([]);
   const [activeEventId, setActiveEventIdState] = useState<string>(
-    () => localStorage.getItem('eventra_active_event') || ''
+    () => localStorage.getItem('xegva_active_event') || localStorage.getItem('eventra_active_event') || ''
   );
 
   const setActiveEventId = useCallback((id: string) => {
     setActiveEventIdState(id);
-    if (id) localStorage.setItem('eventra_active_event', id);
-    else localStorage.removeItem('eventra_active_event');
+    if (id) localStorage.setItem('xegva_active_event', id);
+    else {
+      localStorage.removeItem('xegva_active_event');
+      localStorage.removeItem('eventra_active_event');
+    }
   }, []);
 
   const refreshEvents = useCallback(async (): Promise<Event[]> => {
@@ -40,7 +43,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const res = await apiFetch<{ events: Event[] }>('/api/events');
       setEvents(res.events);
       if (res.events.length > 0) {
-        const stored = localStorage.getItem('eventra_active_event');
+        const stored = localStorage.getItem('xegva_active_event') || localStorage.getItem('eventra_active_event');
         if (!stored || !res.events.some((e) => e.id === stored)) {
           setActiveEventId(res.events[0].id);
         }

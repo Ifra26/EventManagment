@@ -16,6 +16,7 @@ import {
   Line,
 } from 'recharts';
 import { apiFetch, downloadProtectedFile } from '../lib/api';
+import { resolveEventTheme } from '../lib/themes';
 
 export function EventAnalyticsPage() {
   const { eventId } = useParams();
@@ -38,9 +39,10 @@ export function EventAnalyticsPage() {
   }
 
   const s = eventInfo.stats;
+  const evTheme = resolveEventTheme(eventInfo.event);
   const attColors: Record<string, string> = {
     'Checked In': '#10b981',
-    Registered: '#4f46e5',
+    Registered: evTheme.primary,
     Absent: '#ef4444',
   };
 
@@ -98,8 +100,8 @@ export function EventAnalyticsPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="total" name="Registered" fill="#4f46e5" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="checked_in" name="Checked In" fill="#10b981" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="total" name="Registered" fill={evTheme.primary} radius={[6, 6, 0, 0]} />
+                <Bar dataKey="checked_in" name="Checked In" fill={evTheme.accent} radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

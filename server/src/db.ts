@@ -9,6 +9,13 @@ export const db = new DatabaseSync(dbPath);
 db.exec('PRAGMA foreign_keys = ON;');
 db.exec('PRAGMA journal_mode = WAL;');
 
+function ensureColumn(table: string, column: string, definition: string) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>;
+  if (!cols.some((c) => c.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
 export function initDatabase() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS users (
@@ -42,6 +49,13 @@ export function initDatabase() {
       banner_url TEXT DEFAULT '',
       description TEXT DEFAULT '',
       category TEXT NOT NULL DEFAULT 'Conference',
+      event_type TEXT DEFAULT '',
+      theme_preset TEXT DEFAULT '',
+      visual_style TEXT DEFAULT '',
+      secondary_color TEXT DEFAULT '',
+      background_color TEXT DEFAULT '',
+      font_family TEXT DEFAULT '',
+      custom_metadata_json TEXT DEFAULT '{}',
       start_date TEXT NOT NULL,
       end_date TEXT DEFAULT '',
       start_time TEXT DEFAULT '09:00',
@@ -54,8 +68,8 @@ export function initDatabase() {
       contact_phone TEXT DEFAULT '',
       website_url TEXT DEFAULT '',
       social_links_json TEXT DEFAULT '{}',
-      theme_color TEXT DEFAULT '#4f46e5',
-      accent_color TEXT DEFAULT '#0ea5e9',
+      theme_color TEXT DEFAULT '#6254E8',
+      accent_color TEXT DEFAULT '#8B5CF6',
       branding_json TEXT DEFAULT '{}',
       status TEXT NOT NULL DEFAULT 'Upcoming',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -63,12 +77,96 @@ export function initDatabase() {
       FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS event_brand_kits (
+      id TEXT PRIMARY KEY,
+      event_id TEXT NOT NULL UNIQUE,
+      logo_url TEXT DEFAULT '',
+      organization_logo_url TEXT DEFAULT '',
+      primary_color TEXT DEFAULT '#6254E8',
+      secondary_color TEXT DEFAULT '#8B5CF6',
+      accent_color TEXT DEFAULT '#EEEAFE',
+      background_color TEXT DEFAULT '#F8F8FC',
+      heading_font TEXT DEFAULT 'Plus Jakarta Sans',
+      body_font TEXT DEFAULT 'Inter',
+      background_style TEXT DEFAULT 'clean',
+      sponsor_logos_json TEXT DEFAULT '[]',
+      guidelines TEXT DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS designs (
+      id TEXT PRIMARY KEY,
+      event_id TEXT,
+      owner_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT 'Promotional Material',
+      subcategory TEXT DEFAULT 'Posters',
+      dimension_preset TEXT DEFAULT 'instagram_post',
+      width_px INTEGER NOT NULL DEFAULT 1080,
+      height_px INTEGER NOT NULL DEFAULT 1080,
+      unit TEXT NOT NULL DEFAULT 'px',
+      width_value REAL NOT NULL DEFAULT 1080,
+      height_value REAL NOT NULL DEFAULT 1080,
+      dpi INTEGER NOT NULL DEFAULT 300,
+      status TEXT NOT NULL DEFAULT 'Draft',
+      is_favorite INTEGER NOT NULL DEFAULT 0,
+      is_ai_generated INTEGER NOT NULL DEFAULT 0,
+      ai_prompt TEXT DEFAULT '',
+      thumbnail_data_url TEXT DEFAULT '',
+      color_theme_id TEXT DEFAULT '',
+      canvas_pages_json TEXT NOT NULL DEFAULT '[]',
+      tags_json TEXT DEFAULT '[]',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE SET NULL,
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS design_versions (
+      id TEXT PRIMARY KEY,
+      design_id TEXT NOT NULL,
+      version_number INTEGER NOT NULL,
+      label TEXT DEFAULT '',
+      canvas_pages_json TEXT NOT NULL,
+      thumbnail_data_url TEXT DEFAULT '',
+      created_by TEXT,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (design_id) REFERENCES designs(id) ON DELETE CASCADE,
+      FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS design_assets (
+      id TEXT PRIMARY KEY,
+      event_id TEXT,
+      owner_id TEXT NOT NULL,
+      name TEXT NOT NULL,
+      url TEXT NOT NULL,
+      asset_type TEXT NOT NULL DEFAULT 'upload',
+      mime_type TEXT DEFAULT '',
+      size_bytes INTEGER DEFAULT 0,
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
+      FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS ai_settings (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL UNIQUE,
+      provider TEXT NOT NULL DEFAULT 'openai',
+      model TEXT DEFAULT '',
+      api_key TEXT DEFAULT '',
+      custom_endpoint TEXT DEFAULT '',
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS participant_categories (
       id TEXT PRIMARY KEY,
       event_id TEXT NOT NULL,
       name TEXT NOT NULL,
       description TEXT DEFAULT '',
-      color TEXT DEFAULT '#4f46e5',
+      color TEXT DEFAULT '#6254E8',
       badge_label TEXT DEFAULT '',
       created_at TEXT NOT NULL DEFAULT (datetime('now')),
       FOREIGN KEY (event_id) REFERENCES events(id) ON DELETE CASCADE,
@@ -159,7 +257,7 @@ export function initDatabase() {
       event_id TEXT NOT NULL,
       name TEXT NOT NULL,
       layout TEXT NOT NULL DEFAULT 'modern',
-      primary_color TEXT DEFAULT '#4f46e5',
+      primary_color TEXT DEFAULT '#6254E8',
       secondary_color TEXT DEFAULT '#0f172a',
       text_color TEXT DEFAULT '#ffffff',
       show_photo INTEGER NOT NULL DEFAULT 1,
@@ -314,7 +412,20 @@ export function initDatabase() {
     CREATE INDEX IF NOT EXISTS idx_email_logs_event ON email_logs(event_id);
     CREATE INDEX IF NOT EXISTS idx_certificates_code ON certificates(certificate_code);
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, is_read);
+    CREATE INDEX IF NOT EXISTS idx_designs_event ON designs(event_id);
+    CREATE INDEX IF NOT EXISTS idx_designs_owner ON designs(owner_id);
+    CREATE INDEX IF NOT EXISTS idx_design_versions_design ON design_versions(design_id);
+    CREATE INDEX IF NOT EXISTS idx_design_assets_event ON design_assets(event_id);
   `);
+
+  // Non-destructive column migrations for pre-existing databases
+  ensureColumn('events', 'event_type', "TEXT DEFAULT ''");
+  ensureColumn('events', 'theme_preset', "TEXT DEFAULT ''");
+  ensureColumn('events', 'visual_style', "TEXT DEFAULT ''");
+  ensureColumn('events', 'secondary_color', "TEXT DEFAULT ''");
+  ensureColumn('events', 'background_color', "TEXT DEFAULT ''");
+  ensureColumn('events', 'font_family', "TEXT DEFAULT ''");
+  ensureColumn('events', 'custom_metadata_json', "TEXT DEFAULT '{}'");
 }
 
 export function withTransaction<T>(fn: () => T): T {

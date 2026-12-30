@@ -101,10 +101,10 @@ router.post('/forgot-password', async (req, res) => {
   const emailResult = await sendEmailViaProvider({
     userId: user.id,
     to: user.email,
-    subject: 'Eventra Password Reset Request',
+    subject: 'XEGVA Password Reset Request',
     bodyHtml: `<p>Hello <strong>${user.full_name}</strong>,</p>
-      <p>We received a request to reset your Eventra password. Click the link below to set a new password:</p>
-      <p><a href="${resetUrl}" style="display:inline-block;padding:10px 18px;background:#4f46e5;color:#fff;border-radius:6px;text-decoration:none;">Reset Password</a></p>
+      <p>We received a request to reset your XEGVA password. Click the link below to set a new password:</p>
+      <p><a href="${resetUrl}" style="display:inline-block;padding:10px 18px;background:#6254E8;color:#fff;border-radius:6px;text-decoration:none;">Reset Password</a></p>
       <p>Or use reset token: <code>${token}</code></p>
       <p>This link expires in 1 hour.</p>`,
   });

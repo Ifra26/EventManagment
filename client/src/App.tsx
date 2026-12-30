@@ -2,11 +2,14 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Layout } from './components/Layout';
+import { XegvaLogo } from './components/XegvaLogo';
 import { ForgotPasswordPage, LoginPage, ResetPasswordPage, SignupPage } from './pages/AuthPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { EventsPage } from './pages/EventsPage';
 import { EventWorkspacePage } from './pages/EventWorkspacePage';
+import { BrandKitPage } from './pages/BrandKitPage';
+import { DesignStudioPage } from './pages/DesignStudioPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { ParticipantsPage } from './pages/ParticipantsPage';
 import { EmailCenterPage } from './pages/EmailCenterPage';
@@ -23,8 +26,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Loading Eventra workspace...
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#F8F8FC] text-sm text-slate-500">
+        <XegvaLogo variant="dark" size="lg" showTagline />
+        <p className="text-xs font-medium text-slate-400">Loading your XEGVA workspace...</p>
       </div>
     );
   }
@@ -56,7 +60,10 @@ export default function App() {
           <Route path="/" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} />
+          <Route path="/design-studio" element={<ProtectedRoute><DesignStudioPage /></ProtectedRoute>} />
           <Route path="/events/:eventId" element={<ProtectedRoute><EventWorkspacePage /></ProtectedRoute>} />
+          <Route path="/events/:eventId/brand-kit" element={<ProtectedRoute><BrandKitPage /></ProtectedRoute>} />
+          <Route path="/events/:eventId/design-studio" element={<ProtectedRoute><DesignStudioPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/categories" element={<ProtectedRoute><CategoriesPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/participants" element={<ProtectedRoute><ParticipantsPage /></ProtectedRoute>} />
           <Route path="/events/:eventId/emails" element={<ProtectedRoute><EmailCenterPage /></ProtectedRoute>} />
