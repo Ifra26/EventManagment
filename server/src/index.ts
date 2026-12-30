@@ -18,7 +18,6 @@ import brandKitRoutes from './routes/brandKit.js';
 import designRoutes from './routes/designs.js';
 import aiRoutes from './routes/ai.js';
 import dashboardRoutes from './routes/dashboard.js';
-import designRoutes from './routes/designs.js';
 
 initDatabase();
 
